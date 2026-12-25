@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PriceScout — Compare Prices Across Every Platform</title>
+  <meta name="description" content="Compare product prices across Amazon, Best Buy, Walmart, Target, eBay, and Newegg to find the lowest landed price." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>
+        </span>
+        <span>
+          <strong>PriceScout</strong>
+          <small>Cross-Platform Deal Finder</small>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#compare">Compare</a>
+        <a href="#catalog">Catalog</a>
+        <a href="#watchlist">Watchlist <span id="navWatchCount" class="pill-count">0</span></a>
+        <a href="#monetize">Monetize &amp; Pro</a>
+      </nav>
+      <a href="#pro" class="btn btn-primary btn-sm">Go Pro</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section id="compare" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">7 MAJOR PLATFORMS · REAL-TIME LINKS</span>
+          <h1>Compare prices across sites. Always pay the lowest.</h1>
+          <p class="lead">Search any product once to launch affiliate-ready live checks across Amazon, Best Buy, Walmart, Target, eBay, Newegg, and Google Shopping—plus save custom comparisons and price-drop alerts.</p>
+
+          <form id="searchForm" class="search-bar" autocomplete="off">
+            <input id="searchInput" type="search" placeholder="Search product (e.g. Sony WH-1000XM5, iPad Air M2)" aria-label="Product search query" />
+            <button type="submit" class="btn btn-primary">Compare</button>
+          </form>
+
+          <div class="trending-row" id="trendingChips"></div>
+        </div>
+
+        <div class="platform-panel card">
+          <div class="panel-head">
+            <h3>Live Store Launcher</h3>
+            <span class="mono-subtle" id="activeQueryLabel">"Sony WH-1000XM5"</span>
+          </div>
+          <div id="platformGrid" class="platform-grid"></div>
+          <p class="disclosure-note">
+            Affiliate disclosure: PriceScout may earn a commission on qualifying purchases through partner links at no extra cost to you.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="ad-slot" role="complementary" aria-label="Advertisement slot">
+          <div>
+            <strong>Ad Placement Slot · 728×90 Leaderboard</strong>
+            <span>Connect Google AdSense for free-tier web monetization · Hidden automatically for Pro subscribers.</span>
+          </div>
+          <span class="badge-ad">AD</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="builder" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Custom Side-by-Side Comparison</h2>
+            <p>Enter prices + shipping from any websites. We compute exact landed cost and highlight the lowest-price winner.</p>
+          </div>
+        </div>
+
+        <div class="card builder-card">
+          <div class="builder-top">
+            <input id="customName" type="text" class="input" placeholder="Product name (e.g. Bose QuietComfort Ultra)" />
+            <select id="customCategory" class="input" aria-label="Product category">
+              <option value="Audio">Audio</option>
+              <option value="Laptops">Laptops</option>
+              <option value="Phones">Phones</option>
+              <option value="Gaming">Gaming</option>
+              <option value="Home">Home</option>
+              <option value="Wearables">Wearables</option>
+            </select>
+            <button id="addOfferRowBtn" type="button" class="btn btn-outline">+ Add Store</button>
+          </div>
+          <div id="offerRows" class="offer-rows"></div>
+          <div class="builder-footer">
+            <div id="liveWinnerPreview" class="winner-preview">Enter at least one store price to see the winner.</div>
+            <button id="saveComparisonBtn" type="button" class="btn btn-primary">Save Comparison</button>
+          </div>
+        </div>
+
+        <div id="savedComparisonsList" class="comparisons-grid"></div>
+      </div>
+    </section>
+
+    <section id="catalog" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Reference Deal Catalog</h2>
+            <p>Illustrative multi-platform listings with 90-day price history. Click any store button to verify live pricing.</p>
+          </div>
+          <select id="sortSelect" class="input select-sm" aria-label="Sort catalog">
+            <option value="drop">Biggest Drop vs MSRP</option>
+            <option value="low">Lowest Landed Price</option>
+            <option value="spread">Best Platform Savings</option>
+          </select>
+        </div>
+
+        <div id="categoryChips" class="chip-row"></div>
+        <div id="catalogGrid" class="catalog-grid"></div>
+      </div>
+    </section>
+
+    <section id="watchlist" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Your Watchlist &amp; Target Alerts</h2>
+            <p>Saved locally in your browser (connect your Firebase Web config to sync directly with the PriceScout Android app).</p>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi"><small>Potential Savings</small><strong id="kpiSavings" class="mono emerald">$0.00</strong></div>
+            <div class="kpi"><small>Tracked Items</small><strong id="kpiCount" class="mono">0</strong></div>
+          </div>
+        </div>
+        <div id="watchlistGrid" class="watchlist-grid"></div>
+      </div>
+    </section>
+
+    <section id="monetize" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Monetization &amp; Affiliate Hub</h2>
+            <p>Built-in revenue infrastructure: own affiliate partner IDs, outbound click tracking, clearly labeled sponsored deals, display ads, and Pro membership.</p>
+          </div>
+        </div>
+
+        <div class="monetize-grid">
+          <div class="card">
+            <h3>Affiliate Click Analytics</h3>
+            <p class="muted">Updated live on every outbound store tap on this site.</p>
+            <div class="kpi-row">
+              <div class="kpi-box emerald-bg">
+                <small>Est. Commission</small>
+                <strong id="revCommission" class="mono">$0.00</strong>
+              </div>
+              <div class="kpi-box">
+                <small>Outbound Clicks</small>
+                <strong id="revClicks" class="mono">0</strong>
+              </div>
+            </div>
+            <div id="storeBars" class="store-bars"></div>
+          </div>
+
+          <div class="card">
+            <h3>Your Affiliate Tracking IDs</h3>
+            <p class="muted">Every retailer link automatically appends your own partner tags.</p>
+            <form id="tagsForm" class="tags-form">
+              <label>Amazon Associates tag <input id="tagAmazon" class="input" type="text" placeholder="pricescout-20" /></label>
+              <label>Best Buy Partner ref <input id="tagBestBuy" class="input" type="text" placeholder="optional" /></label>
+              <label>Walmart Creator ID <input id="tagWalmart" class="input" type="text" placeholder="optional" /></label>
+              <label>eBay Campaign ID <input id="tagEbay" class="input" type="text" placeholder="optional" /></label>
+              <label class="checkbox-row"><input id="toggleSponsored" type="checkbox" checked /> Show clearly labeled "Sponsored" deals</label>
+              <button type="submit" class="btn btn-primary">Save Tracking Settings</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="pro" class="pro-banner">
+          <div class="pro-copy">
+            <span class="badge-gold">PRICESCOUT PRO</span>
+            <h3>Unlock unlimited alerts &amp; ad-free tracking</h3>
+            <p>Everything free users love, plus 90-day full exportable history, instant price-drop webhooks, zero display ads, and CSV affiliate reports.</p>
+            <div class="billing-toggle" role="group" aria-label="Billing cycle">
+              <button type="button" class="toggle-btn active" data-cycle="annual">Annual · $39.99/yr (-33%)</button>
+              <button type="button" class="toggle-btn" data-cycle="monthly">Monthly · $4.99/mo</button>
+            </div>
+          </div>
+          <div class="pro-action">
+            <div class="pro-price mono" id="proPriceDisplay">$3.33<span>/mo</span></div>
+            <button id="joinWaitlistBtn" type="button" class="btn btn-emerald">Join Pro Launch Waitlist</button>
+            <small id="waitlistStatus" class="muted-light">No charge today. Early access invitation.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>PriceScout</strong>
+        <p>FTC &amp; affiliate disclosure: PriceScout earns commissions from qualifying purchases through retailer links. Sponsored placements are always clearly marked.</p>
+      </div>
+      <div class="footer-meta">Android App + Companion Website · Ready for Firebase Hosting, Vercel, or Netlify</div>
+    </div>
+  </footer>
+
+  <dialog id="productModal" class="product-modal">
+    <div id="productModalBody"></div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

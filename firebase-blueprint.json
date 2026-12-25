@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user settings, affiliate partner tags, and Pro waitlist status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user UID matching path wildcard."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name."
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["free"],
+          "description": "Current active account tier."
+        },
+        "proWaitlistJoined": {
+          "type": "boolean",
+          "description": "Whether the user joined the PriceScout Pro waitlist."
+        },
+        "preferredBillingCycle": {
+          "type": "string",
+          "enum": ["monthly", "annual"],
+          "description": "Preferred Pro billing cycle."
+        },
+        "amazonTag": {
+          "type": "string",
+          "description": "Optional Amazon Associates tracking tag."
+        },
+        "bestBuyTag": {
+          "type": "string",
+          "description": "Optional Best Buy partner tracking ID."
+        },
+        "walmartTag": {
+          "type": "string",
+          "description": "Optional Walmart Creator tracking ID."
+        },
+        "ebayTag": {
+          "type": "string",
+          "description": "Optional eBay Partner Network campaign ID."
+        },
+        "showSponsoredDeals": {
+          "type": "boolean",
+          "description": "Preference for displaying clearly labeled sponsored deals."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "plan", "proWaitlistJoined", "preferredBillingCycle", "showSponsoredDeals", "createdAt", "updatedAt"]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "Product saved by a user for price-drop monitoring.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Identifier of the tracked product."
+        },
+        "title": {
+          "type": "string",
+          "description": "Product title."
+        },
+        "category": {
+          "type": "string",
+          "description": "Product category."
+        },
+        "lowestStore": {
+          "type": "string",
+          "description": "Store currently offering the lowest price."
+        },
+        "currentPriceCents": {
+          "type": "integer",
+          "description": "Current lowest landed price in cents."
+        },
+        "targetPriceCents": {
+          "type": "integer",
+          "description": "Desired target price in cents for drop alerts."
+        },
+        "originalPriceCents": {
+          "type": "integer",
+          "description": "Original/MSRP price in cents."
+        },
+        "alertsEnabled": {
+          "type": "boolean",
+          "description": "Whether price-drop alerts are active."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional user note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "productId", "title", "category", "lowestStore", "currentPriceCents", "targetPriceCents", "originalPriceCents", "alertsEnabled", "createdAt", "updatedAt"]
+    },
+    "SavedComparison": {
+      "title": "SavedComparison",
+      "description": "User-authored multi-platform price comparison snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID."
+        },
+        "productName": {
+          "type": "string",
+          "description": "Compared product name."
+        },
+        "category": {
+          "type": "string",
+          "description": "Product category."
+        },
+        "lowestStore": {
+          "type": "string",
+          "description": "Winning store with lowest landed cost."
+        },
+        "lowestPriceCents": {
+          "type": "integer",
+          "description": "Lowest landed price in cents."
+        },
+        "highestPriceCents": {
+          "type": "integer",
+          "description": "Highest landed price in cents."
+        },
+        "storeCount": {
+          "type": "integer",
+          "description": "Number of compared stores."
+        },
+        "offersSummary": {
+          "type": "array",
+          "description": "Bounded list (max 10) of compared store offer summaries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "productName", "category", "lowestStore", "lowestPriceCents", "highestPriceCents", "storeCount", "offersSummary", "createdAt", "updatedAt"]
+    },
+    "AffiliateClick": {
+      "title": "AffiliateClick",
+      "description": "Outbound retailer click record for transparent affiliate revenue tracking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Clicked product identifier."
+        },
+        "productTitle": {
+          "type": "string",
+          "description": "Clicked product name."
+        },
+        "storeName": {
+          "type": "string",
+          "description": "Target retailer platform."
+        },
+        "priceCents": {
+          "type": "integer",
+          "description": "Product price in cents at click time."
+        },
+        "commissionRatePct": {
+          "type": "number",
+          "description": "Estimated affiliate commission rate percent."
+        },
+        "estimatedCommissionCents": {
+          "type": "integer",
+          "description": "Estimated commission value in cents."
+        },
+        "sponsored": {
+          "type": "boolean",
+          "description": "Whether the clicked placement was marked Sponsored."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "productId", "productTitle", "storeName", "priceCents", "commissionRatePct", "estimatedCommissionCents", "sponsored", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private per-user profile, affiliate tags, and Pro waitlist settings."
+    },
+    "/users/{userId}/watchlist/{itemId}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "User-saved products with target prices and drop alerts."
+    },
+    "/users/{userId}/comparisons/{comparisonId}": {
+      "schema": { "$ref": "#/entities/SavedComparison" },
+      "description": "User-authored cross-platform price comparisons."
+    },
+    "/users/{userId}/affiliateClicks/{clickId}": {
+      "schema": { "$ref": "#/entities/AffiliateClick" },
+      "description": "User outbound click records powering the monetization analytics dashboard."
+    }
+  }
+}

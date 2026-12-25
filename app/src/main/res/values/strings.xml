@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">PriceScout</string>
+    <string name="tagline">Compare prices across platforms. Pay the lowest.</string>
+    <string name="nav_compare">Compare</string>
+    <string name="nav_catalog">Catalog</string>
+    <string name="nav_watchlist">Watchlist</string>
+    <string name="nav_revenue">Monetize</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="auth_subtitle">Sync watchlists, price drop alerts, and affiliate earnings across Android and web.</string>
+    <string name="affiliate_disclosure">PriceScout may earn an affiliate commission when you buy through retailer links at no extra cost to you.</string>
+    <string name="sponsored_label">Sponsored</string>
+    <string name="lowest_price_badge">Lowest Price</string>
+    <string name="reference_catalog_note">Reference listings — tap any store for live pricing.</string>
+    <string name="compare_placeholder">Search product (e.g. Sony WH-1000XM5)</string>
+    <string name="add_custom_comparison">Compare custom product</string>
+    <string name="watchlist_empty_title">No tracked items yet</string>
+    <string name="watchlist_empty_body">Save any product from the catalog or build a custom comparison to track target prices.</string>
+</resources>

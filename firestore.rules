@@ -1,0 +1,171 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.plan is string && data.plan == 'free' &&
+        data.proWaitlistJoined is bool &&
+        data.preferredBillingCycle is string && (data.preferredBillingCycle == 'monthly' || data.preferredBillingCycle == 'annual') &&
+        data.showSponsoredDeals is bool &&
+        isValidOptionalString(data, 'amazonTag', 64) &&
+        isValidOptionalString(data, 'bestBuyTag', 64) &&
+        isValidOptionalString(data, 'walmartTag', 64) &&
+        isValidOptionalString(data, 'ebayTag', 64) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWatchlistItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 80 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.lowestStore is string && data.lowestStore.size() >= 1 && data.lowestStore.size() <= 40 &&
+        data.currentPriceCents is int && data.currentPriceCents >= 0 && data.currentPriceCents <= 100000000 &&
+        data.targetPriceCents is int && data.targetPriceCents >= 0 && data.targetPriceCents <= 100000000 &&
+        data.originalPriceCents is int && data.originalPriceCents >= 0 && data.originalPriceCents <= 100000000 &&
+        data.alertsEnabled is bool &&
+        isValidOptionalString(data, 'notes', 240) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedComparison(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.lowestStore is string && data.lowestStore.size() >= 1 && data.lowestStore.size() <= 40 &&
+        data.lowestPriceCents is int && data.lowestPriceCents >= 0 && data.lowestPriceCents <= 100000000 &&
+        data.highestPriceCents is int && data.highestPriceCents >= data.lowestPriceCents && data.highestPriceCents <= 100000000 &&
+        data.storeCount is int && data.storeCount >= 1 && data.storeCount <= 20 &&
+        data.offersSummary is list && data.offersSummary.size() >= 1 && data.offersSummary.size() <= 10 &&
+        data.offersSummary[0] is string &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAffiliateClick(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 80 &&
+        data.productTitle is string && data.productTitle.size() >= 1 && data.productTitle.size() <= 120 &&
+        data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 40 &&
+        data.priceCents is int && data.priceCents >= 0 && data.priceCents <= 100000000 &&
+        (data.commissionRatePct is int || data.commissionRatePct is float) &&
+        data.commissionRatePct >= 0 && data.commissionRatePct <= 30 &&
+        data.estimatedCommissionCents is int && data.estimatedCommissionCents >= 0 && data.estimatedCommissionCents <= 10000000 &&
+        data.sponsored is bool &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'plan', 'proWaitlistJoined', 'preferredBillingCycle', 'showSponsoredDeals', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'plan', 'proWaitlistJoined', 'preferredBillingCycle', 'showSponsoredDeals', 'amazonTag', 'bestBuyTag', 'walmartTag', 'ebayTag', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().plan == existing().plan &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'proWaitlistJoined', 'preferredBillingCycle', 'showSponsoredDeals', 'amazonTag', 'bestBuyTag', 'walmartTag', 'ebayTag', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /watchlist/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(itemId) &&
+          incoming().keys().hasAll(['userId', 'productId', 'title', 'category', 'lowestStore', 'currentPriceCents', 'targetPriceCents', 'originalPriceCents', 'alertsEnabled', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'productId', 'title', 'category', 'lowestStore', 'currentPriceCents', 'targetPriceCents', 'originalPriceCents', 'alertsEnabled', 'notes', 'createdAt', 'updatedAt']) &&
+          isValidWatchlistItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(itemId) &&
+          isValidWatchlistItem(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().productId == existing().productId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'lowestStore', 'currentPriceCents', 'targetPriceCents', 'originalPriceCents', 'alertsEnabled', 'notes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /comparisons/{comparisonId} {
+        allow get: if isOwner(userId) && isValidId(comparisonId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(comparisonId) &&
+          incoming().keys().hasAll(['userId', 'productName', 'category', 'lowestStore', 'lowestPriceCents', 'highestPriceCents', 'storeCount', 'offersSummary', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'productName', 'category', 'lowestStore', 'lowestPriceCents', 'highestPriceCents', 'storeCount', 'offersSummary', 'createdAt', 'updatedAt']) &&
+          isValidSavedComparison(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(comparisonId) &&
+          isValidSavedComparison(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['productName', 'category', 'lowestStore', 'lowestPriceCents', 'highestPriceCents', 'storeCount', 'offersSummary', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(comparisonId);
+      }
+
+      match /affiliateClicks/{clickId} {
+        allow get: if isOwner(userId) && isValidId(clickId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(clickId) &&
+          incoming().keys().hasAll(['userId', 'productId', 'productTitle', 'storeName', 'priceCents', 'commissionRatePct', 'estimatedCommissionCents', 'sponsored', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'productId', 'productTitle', 'storeName', 'priceCents', 'commissionRatePct', 'estimatedCommissionCents', 'sponsored', 'createdAt']) &&
+          isValidAffiliateClick(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(clickId);
+      }
+    }
+  }
+}
